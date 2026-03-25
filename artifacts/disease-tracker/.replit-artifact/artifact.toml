@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Disease Spread & Medical Resource AI Tracker"
+version = "1.0.0"
+id = "artifacts/disease-tracker"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22560
+
+[services.development]
+run = "pnpm --filter @workspace/disease-tracker run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/disease-tracker", "run", "build" ]
+publicDir = "artifacts/disease-tracker/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22560"
+BASE_PATH = "/"

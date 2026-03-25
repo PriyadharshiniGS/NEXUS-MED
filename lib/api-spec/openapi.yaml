@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Disease Spread & Medical Resource AI Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: zones
+    description: City zone disease data
+  - name: resources
+    description: Medical resource management
+  - name: ai
+    description: AI allocation and explainability
+  - name: simulation
+    description: Disease simulation controls
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,223 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /zones:
+    get:
+      operationId: getZones
+      tags: [zones]
+      summary: Get all city zones with disease data
+      responses:
+        "200":
+          description: List of city zones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  zones:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Zone"
+                required: [zones]
+
+  /zones/{id}:
+    get:
+      operationId: getZone
+      tags: [zones]
+      summary: Get a single zone
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Zone details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Zone"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /zones/{id}/history:
+    get:
+      operationId: getZoneHistory
+      tags: [zones]
+      summary: Get disease spread history for a zone
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Zone history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  history:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ZoneHistoryEntry"
+                required: [history]
+
+  /resources:
+    get:
+      operationId: getResources
+      tags: [resources]
+      summary: Get all medical resources
+      responses:
+        "200":
+          description: List of resources by zone
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resources:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MedicalResource"
+                required: [resources]
+    post:
+      operationId: updateResource
+      tags: [resources]
+      summary: Update a medical resource quantity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateResourceBody"
+      responses:
+        "200":
+          description: Updated resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalResource"
+
+  /ai/allocate:
+    post:
+      operationId: aiAllocate
+      tags: [ai]
+      summary: Get AI-powered resource allocation recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AllocationRequestBody"
+      responses:
+        "200":
+          description: AI allocation recommendations with explanations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllocationResponse"
+
+  /ai/explain:
+    post:
+      operationId: aiExplain
+      tags: [ai]
+      summary: Get explainable AI analysis for a zone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExplainRequestBody"
+      responses:
+        "200":
+          description: Explainable AI analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExplainResponse"
+
+  /simulation/advance:
+    post:
+      operationId: advanceSimulation
+      tags: [simulation]
+      summary: Advance disease simulation by one time step
+      responses:
+        "200":
+          description: Updated simulation state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  zones:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Zone"
+                  step:
+                    type: integer
+                  timestamp:
+                    type: string
+                required: [zones, step, timestamp]
+
+  /simulation/reset:
+    post:
+      operationId: resetSimulation
+      tags: [simulation]
+      summary: Reset simulation to initial state
+      responses:
+        "200":
+          description: Reset confirmation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  step:
+                    type: integer
+                required: [message, step]
+
+  /simulation/status:
+    get:
+      operationId: getSimulationStatus
+      tags: [simulation]
+      summary: Get current simulation status
+      responses:
+        "200":
+          description: Simulation status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationStatus"
+
+  /stats/summary:
+    get:
+      operationId: getStatsSummary
+      tags: [zones]
+      summary: Get overall disease and resource statistics
+      responses:
+        "200":
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +254,317 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    Zone:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        district:
+          type: string
+        population:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        activeCases:
+          type: integer
+        newCases:
+          type: integer
+        recoveries:
+          type: integer
+        deaths:
+          type: integer
+        riskLevel:
+          type: string
+          enum: [critical, high, medium, low]
+        spreadRate:
+          type: number
+        diseaseType:
+          type: string
+        lastUpdated:
+          type: string
+        populationDensity:
+          type: number
+        healthcareCapacity:
+          type: integer
+        vaccinationRate:
+          type: number
+      required:
+        - id
+        - name
+        - district
+        - population
+        - latitude
+        - longitude
+        - activeCases
+        - newCases
+        - recoveries
+        - deaths
+        - riskLevel
+        - spreadRate
+        - diseaseType
+        - lastUpdated
+        - populationDensity
+        - healthcareCapacity
+        - vaccinationRate
+
+    ZoneHistoryEntry:
+      type: object
+      properties:
+        date:
+          type: string
+        activeCases:
+          type: integer
+        newCases:
+          type: integer
+        recoveries:
+          type: integer
+        deaths:
+          type: integer
+        spreadRate:
+          type: number
+      required: [date, activeCases, newCases, recoveries, deaths, spreadRate]
+
+    MedicalResource:
+      type: object
+      properties:
+        id:
+          type: integer
+        zoneId:
+          type: integer
+        zoneName:
+          type: string
+        resourceType:
+          type: string
+        available:
+          type: integer
+        total:
+          type: integer
+        unit:
+          type: string
+        criticalThreshold:
+          type: integer
+        lastUpdated:
+          type: string
+      required:
+        - id
+        - zoneId
+        - zoneName
+        - resourceType
+        - available
+        - total
+        - unit
+        - criticalThreshold
+        - lastUpdated
+
+    UpdateResourceBody:
+      type: object
+      properties:
+        resourceId:
+          type: integer
+        available:
+          type: integer
+      required: [resourceId, available]
+
+    AllocationRequestBody:
+      type: object
+      properties:
+        diseaseType:
+          type: string
+        targetZoneIds:
+          type: array
+          items:
+            type: integer
+      required: [diseaseType]
+
+    AllocationRecommendation:
+      type: object
+      properties:
+        zoneId:
+          type: integer
+        zoneName:
+          type: string
+        riskLevel:
+          type: string
+        resourceType:
+          type: string
+        currentAmount:
+          type: integer
+        recommendedAmount:
+          type: integer
+        priority:
+          type: string
+          enum: [urgent, high, medium, low]
+        reason:
+          type: string
+      required:
+        - zoneId
+        - zoneName
+        - riskLevel
+        - resourceType
+        - currentAmount
+        - recommendedAmount
+        - priority
+        - reason
+
+    AllocationResponse:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AllocationRecommendation"
+        summary:
+          type: string
+        totalResourcesNeeded:
+          type: integer
+        criticalZones:
+          type: array
+          items:
+            type: string
+        modelConfidence:
+          type: number
+        generatedAt:
+          type: string
+      required:
+        - recommendations
+        - summary
+        - totalResourcesNeeded
+        - criticalZones
+        - modelConfidence
+        - generatedAt
+
+    ExplainRequestBody:
+      type: object
+      properties:
+        zoneId:
+          type: integer
+      required: [zoneId]
+
+    FactorExplanation:
+      type: object
+      properties:
+        factor:
+          type: string
+        value:
+          type: string
+        impact:
+          type: string
+          enum: [high, medium, low]
+        direction:
+          type: string
+          enum: [increases_risk, decreases_risk, neutral]
+        weight:
+          type: number
+        explanation:
+          type: string
+      required: [factor, value, impact, direction, weight, explanation]
+
+    ExplainResponse:
+      type: object
+      properties:
+        zoneId:
+          type: integer
+        zoneName:
+          type: string
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+        factors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FactorExplanation"
+        narrative:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        confidence:
+          type: number
+      required:
+        - zoneId
+        - zoneName
+        - riskScore
+        - riskLevel
+        - factors
+        - narrative
+        - recommendations
+        - confidence
+
+    SimulationStatus:
+      type: object
+      properties:
+        currentStep:
+          type: integer
+        diseaseType:
+          type: string
+        startDate:
+          type: string
+        currentDate:
+          type: string
+        totalCases:
+          type: integer
+        totalDeaths:
+          type: integer
+        totalRecoveries:
+          type: integer
+        isRunning:
+          type: boolean
+      required:
+        - currentStep
+        - diseaseType
+        - startDate
+        - currentDate
+        - totalCases
+        - totalDeaths
+        - totalRecoveries
+        - isRunning
+
+    StatsSummary:
+      type: object
+      properties:
+        totalActiveCases:
+          type: integer
+        totalNewCases:
+          type: integer
+        totalDeaths:
+          type: integer
+        totalRecoveries:
+          type: integer
+        criticalZones:
+          type: integer
+        highRiskZones:
+          type: integer
+        averageSpreadRate:
+          type: number
+        resourceUtilization:
+          type: number
+        totalZones:
+          type: integer
+        diseaseType:
+          type: string
+      required:
+        - totalActiveCases
+        - totalNewCases
+        - totalDeaths
+        - totalRecoveries
+        - criticalZones
+        - highRiskZones
+        - averageSpreadRate
+        - resourceUtilization
+        - totalZones
+        - diseaseType

@@ -1,0 +1,18 @@
+packages:
+  "recharts": "For interactive charts (history, AI factor weights)"
+  "framer-motion": "For premium smooth animations and page transitions"
+  "date-fns": "For date formatting in history and simulation status"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes"
+
+images:
+  - path: "artifacts/disease-tracker/public/images/medical-bg.png"
+    description: "Abstract dark slate and cyan clinical medical technology background with subtle grid lines and glowing data nodes, extremely professional and minimal"
+    aspect_ratio: "16:9"
+  - path: "artifacts/disease-tracker/public/images/ai-core.png"
+    description: "Abstract representation of an AI brain or neural network in glowing cyan and teal on a dark background, clinical and technical"
+    aspect_ratio: "1:1"
+
+notes:
+  - API uses generated Orval hooks from @workspace/api-client-react
+  - Simulation advance/reset mutations need to invalidate all queries to refresh the dashboard
